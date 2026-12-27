@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "smpn16oku-admin",
+  "main": "src/admin/index.tsx",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist/admin" },
+  // Ganti database_id dengan hasil: npx wrangler d1 create smpn16oku
+  // Nilainya harus sama di wrangler.web.jsonc dan wrangler.admin.jsonc.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "smpn16oku", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FOTO", "bucket_name": "smpn16oku-foto" }],
+  "observability": { "enabled": true },
+  // Alamat situs pengunjung, dipakai tombol "Lihat website"
+  "vars": { "PUBLIC_URL": "http://localhost:8787" }
+}
