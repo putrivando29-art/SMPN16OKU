@@ -13,7 +13,7 @@ function Dokumen({ judul, children, kelas }: { judul: string; children?: Child; 
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="robots" content="noindex, nofollow" />
           <title>{judul} | Admin SMPN 16 OKU</title>
-          <link rel="icon" href={`/aset-admin/ikon.svg?v=${VERSI}`} type="image/svg+xml" />
+          <link rel="icon" href={`/aset-admin/logo.svg?v=${VERSI}`} type="image/svg+xml" />
           <link rel="stylesheet" href={`/aset-admin/gaya.css?v=${VERSI}`} />
           <script type="module" src={`/aset-admin/klien.js?v=${VERSI}`}></script>
         </head>
@@ -57,7 +57,7 @@ export function Gerbang(p: { judul: string; galat?: string; children?: Child }) 
   return (
     <Dokumen judul={p.judul} kelas="gerbang">
       <main>
-        <img src={`/aset-admin/logo.svg?v=${VERSI}`} width="88" height="88" alt="Logo SMPN 16 OKU" />
+        <img src={`/aset-admin/logo.svg?v=${VERSI}`} width="88" height="88" alt="Lambang Tut Wuri Handayani" />
         <h1>{p.judul}</h1>
         <noscript><p class="galat">Aktifkan JavaScript di browser untuk masuk.</p></noscript>
         <p class="galat" role="alert" data-galat hidden={!p.galat}>{p.galat}</p>

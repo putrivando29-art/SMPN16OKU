@@ -12,7 +12,7 @@ let simpanan;
 const penyimpanan = () => (simpanan ??= (url ? turso(url, cari('TURSO_AUTH_TOKEN')) : sementara()).catch((e) => { simpanan = undefined; throw e; }));
 
 const BELUM = `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Database belum tersambung</title>
-<link rel="icon" href="/aset-admin/ikon.svg?v=${VERSI}"><link rel="stylesheet" href="/aset-admin/gaya.css?v=${VERSI}"><body class="gerbang"><main><h1>Database belum tersambung</h1>
+<link rel="icon" href="/aset-admin/logo.svg?v=${VERSI}"><link rel="stylesheet" href="/aset-admin/gaya.css?v=${VERSI}"><body class="gerbang"><main><h1>Database belum tersambung</h1>
 <p>Dashboard butuh database supaya isinya tidak hilang. Di Vercel, buka Storage, pilih Turso, sambungkan ke proyek ini, lalu Redeploy.</p></main></body></html>`;
 
 export default async function masuk(req, res) {

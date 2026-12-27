@@ -149,20 +149,12 @@ function gerak(): () => void {
       gsap.from(el.classList.contains('atap') ? el.children : el, { y: 36, opacity: 0, duration: 0.7, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 86%', once: true } }));
     $$('[data-bertahap]').filter(bawah).forEach((ul) =>
       gsap.from(ul.children, { y: 22, opacity: 0, duration: 0.5, stagger: 0.07, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: ul, start: 'top 88%', once: true } }));
-    // Gerak khas 1: lambang sekolah hidup sekali saat beranda dibuka. Buku terbuka, sayap mengembang, api menyala.
-    if ($('.hero .lambang')) {
-      gsap.timeline({ defaults: { ease: 'back.out(1.5)' } })
-        .from('.hero .lambang', { scale: 0.7, opacity: 0, duration: 0.5, transformOrigin: '50% 60%' })
-        .from('.l-buku', { scaleX: 0, svgOrigin: '500 650', duration: 0.5 }, '-=0.15')
-        .from('.l-angka', { opacity: 0, duration: 0.25, ease: 'none' }, '-=0.2')
-        .from('.l-sayap', { scale: 0.15, rotation: 38, svgOrigin: '512 500', duration: 0.8 }, '-=0.15')
-        .from('.l-api', { scale: 0, svgOrigin: '500 388', duration: 0.55 }, '-=0.35');
-    }
+    if ($('.hero .lambang')) gsap.from('.hero .lambang', { scale: 0.8, opacity: 0, duration: 0.6, ease: 'power3.out' });
     if ($('.gambar')) gsap.from('.gambar', { yPercent: 14, opacity: 0, duration: 0.7, ease: 'power3.out' });
     // Garis atap digambar dari kiri ke kanan, sekali.
     const garis = $$<SVGPathElement>('.garis-atap path');
     if (garis.length) gsap.fromTo(garis, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
-    // Gerak khas 2: atap segi lima naik mengikuti gulir.
+    // Gerak khas: atap segi lima naik mengikuti gulir.
     $$('.atap').forEach((el) => gsap.fromTo(el, { '--puncak': '0rem' }, { '--puncak': '2.6rem', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } }));
     const p = $('[data-paralaks]');
     if (p) gsap.to(p, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });

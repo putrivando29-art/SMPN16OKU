@@ -1,8 +1,6 @@
 import { Hono, type Context } from 'hono';
-import { raw } from 'hono/html';
 import type { Baris, Env } from '../shared/skema.ts';
 import { type Atur, Teks, barisIsi, hariIni, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
-import { LAMBANG } from './lambang.ts';
 import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar, LOGO, Putar } from './bagian.tsx';
 
 type C = Context<{ Bindings: Env }>;
@@ -70,7 +68,7 @@ app.get('/', async (c) => {
           <div class="hero-foto">
             <GarisAtap />
             <div data-paralaks><Foto foto={a.foto_beranda} alt={`Gedung ${a.nama}`} petunjuk="Letakkan foto gedung sekolah di sini" ukuran="(min-width: 900px) 50vw, 100vw" segera /></div>
-            {raw(LAMBANG)}
+            <img class="lambang" src={LOGO} width="208" height="208" alt="" />
           </div>
         </div>
       </section>

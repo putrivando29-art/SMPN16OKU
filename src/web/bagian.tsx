@@ -35,7 +35,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <meta property="og:url" content={p.asal + p.path} />
           {p.foto && <meta property="og:image" content={`${p.asal}/foto/l/${p.foto}`} />}
           <link rel="canonical" href={p.asal + p.path} />
-          <link rel="icon" href={`/aset/ikon.svg?v=${VERSI}`} type="image/svg+xml" />
+          <link rel="icon" href={LOGO} type="image/svg+xml" />
           <link rel="preload" href="/aset/alegreya-sans-800.woff2" as="font" type="font/woff2" crossorigin="" />
           <link rel="stylesheet" href={`/aset/gaya.css?v=${VERSI}`} />
           <script type="module" src={`/aset/klien.js?v=${VERSI}`}></script>
@@ -59,7 +59,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <footer class="kaki">
             <div class="wadah">
               <div class="kaki-merek">
-                <img src={LOGO} width="120" height="119" alt={`Logo ${nama}`} loading="lazy" />
+                <img src={LOGO} width="120" height="120" alt="Lambang Tut Wuri Handayani" loading="lazy" />
                 <div><strong>{nama}</strong><p>{p.atur.alamat}</p>{p.atur.npsn && <p>NPSN {p.atur.npsn}</p>}</div>
               </div>
               <ul class="kaki-tautan">
