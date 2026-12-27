@@ -3,6 +3,10 @@ import type { Child } from 'hono/jsx';
 import { type Atur, tanggalPanjang } from '../shared/umum.tsx';
 import type { Baris } from '../shared/skema.ts';
 import { VERSI } from '../shared/versi.ts';
+import { GAMBAR } from './gambar.tsx';
+
+// Berkas aset disimpan browser setahun, jadi alamatnya wajib memuat versi.
+export const LOGO = `/aset/logo.svg?v=${VERSI}`;
 
 const NAV: [string, string][] = [
   ['/', 'Beranda'], ['/profil', 'Profil'], ['/guru', 'Guru'], ['/fasilitas', 'Fasilitas'], ['/berita', 'Berita'],
@@ -31,7 +35,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <meta property="og:url" content={p.asal + p.path} />
           {p.foto && <meta property="og:image" content={`${p.asal}/foto/l/${p.foto}`} />}
           <link rel="canonical" href={p.asal + p.path} />
-          <link rel="icon" href="/aset/ikon.svg" type="image/svg+xml" />
+          <link rel="icon" href={`/aset/ikon.svg?v=${VERSI}`} type="image/svg+xml" />
           <link rel="preload" href="/aset/alegreya-sans-800.woff2" as="font" type="font/woff2" crossorigin="" />
           <link rel="stylesheet" href={`/aset/gaya.css?v=${VERSI}`} />
           <script type="module" src={`/aset/klien.js?v=${VERSI}`}></script>
@@ -41,7 +45,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <div class="pita"><div class="wadah"><span>Desa Tanjung Lengkayap, Kecamatan Lengkiti, Ogan Komering Ulu</span>{p.atur.telepon ? <a href={`tel:${p.atur.telepon.replace(/[^\d+]/g, '')}`}>{p.atur.telepon}</a> : <a href="/kontak">Kontak sekolah</a>}</div></div>
           <header class="kepala">
             <div class="wadah">
-              <a class="merek" href="/"><img src="/aset/ikon.svg" width="46" height="46" alt="" /><span>{nama}</span></a>
+              <a class="merek" href="/"><img src={LOGO} width="58" height="58" alt="" /><span>{nama}</span></a>
               <button class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
               <nav id="menu" aria-label="Menu utama">
                 <ul>
@@ -55,7 +59,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <footer class="kaki">
             <div class="wadah">
               <div class="kaki-merek">
-                <img src="/aset/logo.svg" width="120" height="119" alt={`Logo ${nama}`} loading="lazy" />
+                <img src={LOGO} width="120" height="119" alt={`Logo ${nama}`} loading="lazy" />
                 <div><strong>{nama}</strong><p>{p.atur.alamat}</p>{p.atur.npsn && <p>NPSN {p.atur.npsn}</p>}</div>
               </div>
               <ul class="kaki-tautan">
@@ -74,7 +78,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
 
 export function Foto(p: { foto?: string | number; alt: string; petunjuk: string; ukuran?: string; segera?: boolean; kelas?: string }) {
   const f = String(p.foto ?? '');
-  if (!f && !p.petunjuk) return <div class={`foto polos ${p.kelas ?? ''}`}><img src="/aset/ikon.svg" width="88" height="88" alt="" loading="lazy" /></div>;
+  if (!f && !p.petunjuk) return <div class={`foto polos ${p.kelas ?? ''}`}><img src={LOGO} width="88" height="88" alt="" loading="lazy" /></div>;
   if (!f)
     return (
       <div class={`foto kosong ${p.kelas ?? ''}`}>
@@ -98,24 +102,8 @@ export const GarisAtap = () => (
 );
 
 export function KosongBesar(p: { judul: string; children?: Child }) {
-  return <div class="kosong-besar"><img src="/aset/ikon.svg" width="112" height="112" alt="" /><div><h2>{p.judul}</h2><p>{p.children}</p><a class="tombol garis" href="/">Kembali ke beranda</a></div></div>;
+  return <div class="kosong-besar"><img src={LOGO} width="112" height="112" alt="" /><div><h2>{p.judul}</h2><p>{p.children}</p><a class="tombol garis" href="/">Kembali ke beranda</a></div></div>;
 }
-
-/** Piala dengan api obor dari logo sekolah. */
-export const Piala = () => (
-  <svg class="piala-gambar" viewBox="0 0 200 216" aria-hidden="true">
-    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <g class="p-telinga"><path d="M54 46H31c-8 0-11 6-10 14 3 25 18 39 40 41M146 46h23c8 0 11 6 10 14-3 25-18 39-40 41" stroke="#2A1A14" stroke-width="21" /><path d="M54 46H31c-8 0-11 6-10 14 3 25 18 39 40 41M146 46h23c8 0 11 6 10 14-3 25-18 39-40 41" stroke="#FFC93C" stroke-width="11" /></g>
-    </g>
-    <g stroke="#2A1A14" stroke-width="5" stroke-linejoin="round">
-      <path d="M88 128h24l7 36H81z" fill="#FFC93C" /><path d="M66 160h68v15H66z" fill="#FFFAF0" /><path d="M49 175h102l5 33H44z" fill="#F07A1A" />
-      <path d="M48 24h104v46c0 42-20 66-52 66S48 112 48 70z" fill="#FFC93C" /><path d="M42 14h116v15H42z" fill="#FFFAF0" />
-      <g class="p-api"><path d="M100 44c13 16 21 28 21 41a21 21 0 0 1-42 0c0-13 8-25 21-41z" fill="#F07A1A" /></g>
-    </g>
-    <path class="p-api" d="M100 74c6 8 9 12 9 18a9 9 0 0 1-18 0c0-6 3-10 9-18z" fill="#FFFAF0" /><path d="M61 42v28c0 14 3 25 8 34" fill="none" stroke="#FFFAF0" stroke-width="6" stroke-linecap="round" />
-    <text x="100" y="199" text-anchor="middle" fill="#2A1A14" font-size="20" font-weight="800">16 OKU</text>
-  </svg>
-);
 
 /** Foto terbaru bergantian di kepala halaman galeri. */
 export function Putar({ data }: { data: Baris[] }) {
@@ -130,8 +118,9 @@ export function Putar({ data }: { data: Baris[] }) {
 
 export const Kosong = ({ children }: { children?: Child }) => <p class="belum">{children}</p>;
 
-export function KepalaHalaman(p: { judul: string; hias?: Child; children?: Child }) {
-  return <div class="kepala-halaman"><div class={`wadah ${p.hias ? 'berhias' : ''}`}><div><p class="jejak"><a href="/">Beranda</a> <span aria-hidden="true">/</span> {p.judul}</p><h1>{p.judul}</h1>{p.children}</div>{p.hias}</div></div>;
+export function KepalaHalaman(p: { judul: string; gambar?: keyof typeof GAMBAR; hias?: Child; children?: Child }) {
+  const hias = p.gambar ? GAMBAR[p.gambar] : p.hias;
+  return <div class={`kepala-halaman ${p.gambar ? 'bergambar' : ''}`}><div class={`wadah ${hias ? 'berhias' : ''}`}><div><p class="jejak"><a href="/">Beranda</a> <span aria-hidden="true">/</span> {p.judul}</p><h1>{p.judul}</h1>{p.children}</div>{hias}</div></div>;
 }
 
 export function KartuBerita({ b }: { b: Baris }) {

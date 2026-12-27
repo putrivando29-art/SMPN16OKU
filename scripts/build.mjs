@@ -16,7 +16,7 @@ for (const situs of ['web', 'admin']) {
     entryPoints: [`src/${situs}/klien.ts`, `src/${situs}/gaya.css`],
     outdir: aset, bundle: true, minify: true, format: 'esm', target: 'es2022', external: ['*.woff2'], logLevel: 'warning',
   });
-  for (const f of ['klien.js', 'gaya.css']) hash.update(readFileSync(`${aset}/${f}`));
+  for (const f of ['klien.js', 'gaya.css', 'ikon.svg', 'logo.svg']) hash.update(readFileSync(`${aset}/${f}`));
   writeFileSync(`dist/${situs}/_headers`, `/${folder}/*\n  Cache-Control: public, max-age=31536000, immutable\n  X-Content-Type-Options: nosniff\n`);
 }
 writeFileSync('src/shared/versi.ts', `export const VERSI = '${hash.digest('hex').slice(0, 10)}';\n`);

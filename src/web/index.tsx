@@ -3,7 +3,7 @@ import { raw } from 'hono/html';
 import type { Baris, Env } from '../shared/skema.ts';
 import { type Atur, Teks, barisIsi, hariIni, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
 import { LAMBANG } from './lambang.ts';
-import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar, Piala, Putar } from './bagian.tsx';
+import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar, LOGO, Putar } from './bagian.tsx';
 
 type C = Context<{ Bindings: Env }>;
 const app = new Hono<{ Bindings: Env }>();
@@ -137,7 +137,7 @@ app.get('/', async (c) => {
       <section class="bagian" data-muncul>
         <div class="wadah prestasi-beranda">
           <div><h2>Prestasi</h2><p>Lomba dan penghargaan yang diraih siswa dan sekolah.</p><a class="tombol gelap" href="/prestasi">Semua prestasi</a></div>
-          {prestasi.length ? <DaftarPrestasi data={prestasi} /> : <div class="piala"><img src="/aset/ikon.svg" width="88" height="88" alt="" loading="lazy" /><p class="belum">Data prestasi belum diisi.</p></div>}
+          {prestasi.length ? <DaftarPrestasi data={prestasi} /> : <div class="piala"><img src={LOGO} width="88" height="88" alt="" loading="lazy" /><p class="belum">Data prestasi belum diisi.</p></div>}
         </div>
       </section>
 
@@ -191,7 +191,7 @@ app.get('/profil', async (c) => {
   const misi = barisIsi(a.misi);
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Profil sekolah" foto={a.foto_profil}>
-      <KepalaHalaman judul="Profil sekolah"><nav class="daftar-isi" aria-label="Isi halaman"><a href="#tentang">Tentang</a><a href="#visi-misi">Visi dan misi</a><a href="#sambutan">Sambutan</a></nav></KepalaHalaman>
+      <KepalaHalaman judul="Profil sekolah" gambar="gedung"><p>Sejarah, visi misi, dan sambutan kepala sekolah.</p><nav class="daftar-isi" aria-label="Isi halaman"><a href="#tentang">Tentang</a><a href="#visi-misi">Visi dan misi</a><a href="#sambutan">Sambutan</a></nav></KepalaHalaman>
       <section class="bagian" id="tentang">
         <div class="wadah dua">
           <div class="teks">
@@ -222,7 +222,7 @@ app.get('/guru', async (c) => {
   const [a, guru] = await ambil(c, 'SELECT * FROM guru WHERE terbit = 1 ORDER BY urutan, nama');
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Data guru">
-      <KepalaHalaman judul="Guru dan staf" />
+      <KepalaHalaman judul="Guru dan staf" gambar="kelas"><p>Pengajar dan tenaga kependidikan yang mendampingi siswa setiap hari.</p></KepalaHalaman>
       <section class="bagian"><div class="wadah">
         {!guru.length && <p class="belum besar">Data guru belum diisi.</p>}
         <ul class="guru" data-bertahap>
@@ -239,7 +239,7 @@ app.get('/fasilitas', async (c) => {
   const [a, data] = await ambil(c, 'SELECT * FROM fasilitas WHERE terbit = 1 ORDER BY urutan, nama');
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Fasilitas sekolah">
-      <KepalaHalaman judul="Fasilitas sekolah" />
+      <KepalaHalaman judul="Fasilitas sekolah" gambar="ruang"><p>Ruang dan sarana yang dipakai siswa untuk belajar dan berkegiatan.</p></KepalaHalaman>
       <section class="bagian"><div class="wadah">
         {data.length
           ? <ul class="fasilitas">{data.map((f) => <li data-muncul><Foto foto={f.foto} alt={String(f.nama)} petunjuk={`Letakkan foto ${f.nama} di sini`} ukuran="(min-width: 900px) 55vw, 100vw" /><div><h2>{f.nama}</h2>{f.keterangan && <p>{f.keterangan}</p>}</div></li>)}</ul>
@@ -263,7 +263,7 @@ app.get('/berita', async (c) => {
   if (c.req.query('potongan')) return c.html(daftar);
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Berita dan pengumuman">
-      <KepalaHalaman judul="Berita dan pengumuman">
+      <KepalaHalaman judul="Berita dan pengumuman" gambar="koran">
         <form class="cari" action="/berita" role="search">
           <label for="q">Cari berita</label>
           <input id="q" name="q" type="search" value={q} maxlength={80} />
@@ -300,7 +300,7 @@ app.get('/prestasi', async (c) => {
   const [a, data] = await ambil(c, 'SELECT * FROM prestasi WHERE terbit = 1 ORDER BY tahun DESC, id DESC');
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Prestasi sekolah">
-      <KepalaHalaman judul="Prestasi sekolah" hias={<Piala />} />
+      <KepalaHalaman judul="Prestasi sekolah" gambar="piala"><p>Lomba dan penghargaan yang diraih siswa dan sekolah.</p></KepalaHalaman>
       <section class="bagian"><div class="wadah">{data.length ? <DaftarPrestasi data={data} rinci /> : <KosongBesar judul="Data prestasi belum diisi">Lomba dan penghargaan yang diraih siswa akan tampil di halaman ini.</KosongBesar>}</div></section>
     </Halaman>,
   );
@@ -333,7 +333,7 @@ app.get('/spmb', async (c) => {
   const status = a.spmb_status in STATUS ? a.spmb_status : 'belum';
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Info SPMB (PPDB)" deskripsi={`Informasi penerimaan murid baru ${a.nama}.`}>
-      <KepalaHalaman judul="Penerimaan murid baru">
+      <KepalaHalaman judul="Penerimaan murid baru" gambar="formulir">
         <p>Sejak 2025 PPDB berganti nama menjadi SPMB, Sistem Penerimaan Murid Baru.</p>
         <p class={`status ${status}`}><b>{STATUS[status]}</b>{a.spmb_tahun && <span>Tahun ajaran {a.spmb_tahun}</span>}</p>
         {status === 'buka' && a.spmb_tautan && <a class="tombol" href={a.spmb_tautan} target="_blank" rel="noopener">Buka situs pendaftaran</a>}
@@ -361,7 +361,7 @@ app.get('/kontak', async (c) => {
   const cari = encodeURIComponent(lokasi(a));
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Kontak dan lokasi">
-      <KepalaHalaman judul="Kontak dan lokasi" />
+      <KepalaHalaman judul="Kontak dan lokasi" gambar="peta"><p>Alamat, nomor yang bisa dihubungi, dan peta menuju sekolah.</p></KepalaHalaman>
       <section class="bagian"><div class="wadah dua kontak">
         <dl>
           <div><dt>Alamat</dt><dd>{a.alamat}<br /><button type="button" class="tombol garis" data-salin={a.alamat}>Salin alamat</button></dd></div>

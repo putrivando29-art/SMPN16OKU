@@ -158,10 +158,7 @@ function gerak(): () => void {
         .from('.l-sayap', { scale: 0.15, rotation: 38, svgOrigin: '512 500', duration: 0.8 }, '-=0.15')
         .from('.l-api', { scale: 0, svgOrigin: '500 388', duration: 0.55 }, '-=0.35');
     }
-    if ($('.piala-gambar')) gsap.timeline({ defaults: { ease: 'back.out(1.6)' } })
-      .from('.piala-gambar', { y: 40, opacity: 0, duration: 0.6 })
-      .from('.p-telinga', { scaleX: 0.5, svgOrigin: '100 70', duration: 0.45 }, '-=0.25')
-      .from('.p-api', { scale: 0, svgOrigin: '100 106', duration: 0.5, stagger: 0.12 }, '-=0.2');
+    if ($('.gambar')) gsap.from('.gambar', { yPercent: 14, opacity: 0, duration: 0.7, ease: 'power3.out' });
     // Garis atap digambar dari kiri ke kanan, sekali.
     const garis = $$<SVGPathElement>('.garis-atap path');
     if (garis.length) gsap.fromTo(garis, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });

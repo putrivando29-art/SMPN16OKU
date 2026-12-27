@@ -3,6 +3,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import admin from '../admin/index.tsx';
 import web from '../web/index.tsx';
+import { VERSI } from '../shared/versi.ts';
 import { sementara, turso } from './penyimpanan.mjs';
 
 const cari = (akhiran) => Object.entries(process.env).find(([k, v]) => k.endsWith(akhiran) && v)?.[1];
@@ -11,7 +12,7 @@ let simpanan;
 const penyimpanan = () => (simpanan ??= (url ? turso(url, cari('TURSO_AUTH_TOKEN')) : sementara()).catch((e) => { simpanan = undefined; throw e; }));
 
 const BELUM = `<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Database belum tersambung</title>
-<link rel="icon" href="/aset-admin/ikon.svg"><link rel="stylesheet" href="/aset-admin/gaya.css"><body class="gerbang"><main><h1>Database belum tersambung</h1>
+<link rel="icon" href="/aset-admin/ikon.svg?v=${VERSI}"><link rel="stylesheet" href="/aset-admin/gaya.css?v=${VERSI}"><body class="gerbang"><main><h1>Database belum tersambung</h1>
 <p>Dashboard butuh database supaya isinya tidak hilang. Di Vercel, buka Storage, pilih Turso, sambungkan ke proyek ini, lalu Redeploy.</p></main></body></html>`;
 
 export default async function masuk(req, res) {
