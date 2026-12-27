@@ -36,6 +36,9 @@ export const KOLEKSI: Record<string, Koleksi> = {
       { nama: 'nama', label: 'Nama dan gelar', tipe: 'teks', wajib: true, maks: 120 },
       { nama: 'jabatan', label: 'Jabatan', tipe: 'teks', maks: 100, petunjuk: 'Contoh isian: Guru, Wali kelas, Staf tata usaha.' },
       { nama: 'mapel', label: 'Mata pelajaran', tipe: 'teks', maks: 100 },
+      { nama: 'mulai', label: 'Mengajar sejak tahun', tipe: 'angka', petunjuk: 'Contoh isian: 2010. Lama mengajar dihitung otomatis. Isi 0 kalau tidak ingin ditampilkan.' },
+      { nama: 'pendidikan', label: 'Pendidikan terakhir', tipe: 'teks', maks: 120 },
+      { nama: 'tentang', label: 'Deskripsi singkat', tipe: 'panjang', maks: 240, baris: 3, petunjuk: 'Satu atau dua kalimat umum. Jangan menulis tanggal lahir, alamat rumah, atau nomor pribadi.' },
       { nama: 'foto', label: 'Foto', tipe: 'foto' },
       urutan, terbit,
     ],
@@ -100,6 +103,8 @@ export const PENGATURAN: Record<string, { judul: string; kolom: Kolom[] }> = {
     judul: 'Sambutan kepala sekolah',
     kolom: [
       { nama: 'kepsek_nama', label: 'Nama kepala sekolah', tipe: 'teks', maks: 120 },
+      { nama: 'kepsek_mulai', label: 'Menjabat sejak tahun', tipe: 'teks', maks: 4, petunjuk: 'Contoh isian: 2020. Lama menjabat dihitung otomatis.' },
+      { nama: 'kepsek_tentang', label: 'Deskripsi singkat', tipe: 'panjang', maks: 240, baris: 3, petunjuk: 'Satu atau dua kalimat umum. Jangan menulis tanggal lahir, alamat rumah, atau nomor pribadi.' },
       { nama: 'kepsek_foto', label: 'Foto kepala sekolah', tipe: 'foto' },
       { nama: 'sambutan', label: 'Isi sambutan', tipe: 'panjang', maks: 6000, baris: 12, petunjuk: FORMAT },
     ],

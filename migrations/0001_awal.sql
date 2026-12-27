@@ -9,6 +9,7 @@ CREATE INDEX berita_tanggal ON berita (terbit, tanggal DESC);
 
 CREATE TABLE guru (
   id INTEGER PRIMARY KEY, nama TEXT NOT NULL, jabatan TEXT NOT NULL DEFAULT '', mapel TEXT NOT NULL DEFAULT '',
+  mulai INTEGER NOT NULL DEFAULT 0, pendidikan TEXT NOT NULL DEFAULT '', tentang TEXT NOT NULL DEFAULT '',
   foto TEXT NOT NULL DEFAULT '', urutan INTEGER NOT NULL DEFAULT 0, terbit INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE fasilitas (

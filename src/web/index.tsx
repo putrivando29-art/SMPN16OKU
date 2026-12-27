@@ -1,9 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { raw } from 'hono/html';
 import type { Baris, Env } from '../shared/skema.ts';
-import { type Atur, Teks, barisIsi, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
+import { type Atur, Teks, barisIsi, hariIni, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
 import { LAMBANG } from './lambang.ts';
-import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar } from './bagian.tsx';
+import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar, Piala, Putar } from './bagian.tsx';
 
 type C = Context<{ Bindings: Env }>;
 const app = new Hono<{ Bindings: Env }>();
@@ -36,6 +36,12 @@ const JALUR: [string, string][] = [
   ['Prestasi', 'Berdasarkan prestasi akademik atau nonakademik.'],
   ['Mutasi', 'Untuk calon murid yang pindah mengikuti tugas orang tua atau wali.'],
 ];
+/** "Mengajar sejak 2010 (16 tahun)". Mengembalikan null bila tahunnya kosong atau tidak masuk akal. */
+function sejak(kata: string, tahun: unknown) {
+  const t = Number(tahun), kini = Number(hariIni().slice(0, 4));
+  if (!Number.isInteger(t) || t < 1950 || t > kini) return null;
+  return `${kata} sejak ${t}${kini > t ? ` (${kini - t} tahun)` : ''}`;
+}
 const STATUS: Record<string, string> = { belum: 'Jadwal belum diumumkan', buka: 'Pendaftaran sedang dibuka', tutup: 'Pendaftaran sudah ditutup' };
 const lokasi = (a: Atur) => a.peta || `${a.nama}, ${a.alamat}`;
 
@@ -84,6 +90,7 @@ app.get('/', async (c) => {
               ? <blockquote>{potong(a.sambutan, 320)}</blockquote>
               : <p class="belum besar">Isi sambutan belum ditulis.</p>}
             <p class="nama">{kepsek(a)}</p>
+            {sejak('Menjabat', a.kepsek_mulai) && <p class="meta">{sejak('Menjabat', a.kepsek_mulai)}</p>}
             <a class="tautan-tebal" href="/profil#sambutan">Buka halaman profil</a>
             <dl class="fakta">
               {berdiri(a) && <div><dt>Tahun berdiri</dt><dd>{berdiri(a)}</dd></div>}
@@ -203,7 +210,7 @@ app.get('/profil', async (c) => {
       </section>
       <section class="sambutan" id="sambutan" data-muncul>
         <div class="wadah">
-          <div><Foto kelas="potret" foto={a.kepsek_foto} alt={`Foto ${kepsek(a)}`} petunjuk="Letakkan foto kepala sekolah di sini" ukuran="(min-width: 900px) 340px, 80vw" /><p class="nama">{kepsek(a)}</p></div>
+          <div><Foto kelas="potret" foto={a.kepsek_foto} alt={`Foto ${kepsek(a)}`} petunjuk="Letakkan foto kepala sekolah di sini" ukuran="(min-width: 900px) 340px, 80vw" /><p class="nama">{kepsek(a)}</p><p class="meta">{sejak('Menjabat', a.kepsek_mulai) ?? 'Tahun mulai menjabat belum diisi'}</p><p>{a.kepsek_tentang || <span class="belum">Deskripsi singkat belum diisi.</span>}</p></div>
           <div class="teks"><h2>Sambutan kepala sekolah</h2>{a.sambutan ? <Teks isi={a.sambutan} /> : <Kosong>Isi sambutan belum ditulis.</Kosong>}</div>
         </div>
       </section>
@@ -220,8 +227,8 @@ app.get('/guru', async (c) => {
         {!guru.length && <p class="belum besar">Data guru belum diisi.</p>}
         <ul class="guru" data-bertahap>
           {guru.length
-            ? guru.map((g) => <li data-miring><Foto kelas="potret" foto={g.foto} alt={`Foto ${g.nama}`} petunjuk="Letakkan foto guru di sini" ukuran="(min-width: 900px) 25vw, 50vw" /><h2>{g.nama}</h2><p>{[g.jabatan, g.mapel].filter(Boolean).join(', ')}</p></li>)
-            : Array.from({ length: 4 }, () => <li><Foto kelas="potret" alt="" petunjuk="Letakkan foto guru di sini" /></li>)}
+            ? guru.map((g) => <li data-miring><Foto kelas="potret" foto={g.foto} alt={`Foto ${g.nama}`} petunjuk="Letakkan foto guru di sini" ukuran="(min-width: 900px) 25vw, 50vw" /><h2>{g.nama}</h2><p class="jabatan">{[g.jabatan, g.mapel].filter(Boolean).join(', ')}</p>{sejak('Mengajar', g.mulai) && <p>{sejak('Mengajar', g.mulai)}</p>}{g.pendidikan && <p>{g.pendidikan}</p>}{g.tentang && <p class="tentang">{g.tentang}</p>}</li>)
+            : Array.from({ length: 4 }, () => <li><Foto kelas="potret" alt="" petunjuk="Letakkan foto guru di sini" /><h2>Nama guru</h2><p class="jabatan">Jabatan dan mata pelajaran</p><p>Lama mengajar</p><p>Pendidikan terakhir</p><p class="tentang">Deskripsi singkat</p></li>)}
         </ul>
       </div></section>
     </Halaman>,
@@ -293,7 +300,7 @@ app.get('/prestasi', async (c) => {
   const [a, data] = await ambil(c, 'SELECT * FROM prestasi WHERE terbit = 1 ORDER BY tahun DESC, id DESC');
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Prestasi sekolah">
-      <KepalaHalaman judul="Prestasi sekolah" />
+      <KepalaHalaman judul="Prestasi sekolah" hias={<Piala />} />
       <section class="bagian"><div class="wadah">{data.length ? <DaftarPrestasi data={data} rinci /> : <KosongBesar judul="Data prestasi belum diisi">Lomba dan penghargaan yang diraih siswa akan tampil di halaman ini.</KosongBesar>}</div></section>
     </Halaman>,
   );
@@ -303,7 +310,7 @@ app.get('/galeri', async (c) => {
   const [a, data] = await ambil(c, 'SELECT * FROM galeri WHERE terbit = 1 ORDER BY tanggal DESC, id DESC LIMIT 200');
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Galeri kegiatan">
-      <KepalaHalaman judul="Galeri kegiatan" />
+      <KepalaHalaman judul="Galeri kegiatan" hias={<Putar data={data.slice(0, 6)} />} />
       <section class="bagian"><div class="wadah">
         {!data.length && <p class="belum besar">Foto kegiatan belum diunggah.</p>}
         <ul class="galeri" data-bertahap>

@@ -116,8 +116,31 @@ if (cari && hasil) {
   cari.addEventListener('input', () => { clearTimeout(tunda); tunda = window.setTimeout(jalankan, 350); });
 }
 
+/** Foto galeri bergantian tiap 4 detik. Berhenti saat dijeda, disorot, atau tab tidak dilihat. */
+function putar(): () => void {
+  const kotak = $('[data-putar]'), foto = kotak ? $$<HTMLImageElement>('img', kotak) : [];
+  const tombol = kotak && $<HTMLButtonElement>('.jeda', kotak);
+  if (!kotak || !tombol || foto.length < 2) return () => {};
+  let kini = 0, jeda = tenang.matches, disorot = false;
+  const batal = new AbortController(), o = { signal: batal.signal };
+  const label = () => { tombol.textContent = jeda ? 'Putar' : 'Jeda'; };
+  tombol.hidden = false; label();
+  foto.forEach((f) => { f.loading = 'eager'; });
+  tombol.addEventListener('click', () => { jeda = !jeda; label(); }, o);
+  kotak.addEventListener('pointerenter', (e) => { disorot = e.pointerType === 'mouse'; }, o);
+  kotak.addEventListener('pointerleave', () => { disorot = false; }, o);
+  const waktu = setInterval(() => {
+    const berikut = (kini + 1) % foto.length;
+    if (jeda || disorot || document.hidden || !foto[berikut].complete) return;
+    foto[kini].classList.remove('kini'); foto[kini].setAttribute('aria-hidden', 'true');
+    kini = berikut;
+    foto[kini].classList.add('kini'); foto[kini].removeAttribute('aria-hidden');
+  }, 4000);
+  return () => { clearInterval(waktu); batal.abort(); };
+}
+
 function gerak(): () => void {
-  const lepas = interaksi(document);
+  const lepas = interaksi(document), lepasPutar = putar();
   const mm = gsap.matchMedia();
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     // Elemen yang sudah terlihat saat halaman dibuka dilewati supaya tidak berkedip.
@@ -132,9 +155,13 @@ function gerak(): () => void {
         .from('.hero .lambang', { scale: 0.7, opacity: 0, duration: 0.5, transformOrigin: '50% 60%' })
         .from('.l-buku', { scaleX: 0, svgOrigin: '500 650', duration: 0.5 }, '-=0.15')
         .from('.l-angka', { opacity: 0, duration: 0.25, ease: 'none' }, '-=0.2')
-        .from('.l-sayap', { scale: 0.15, rotation: 38, svgOrigin: '512 530', duration: 0.8 }, '-=0.15')
+        .from('.l-sayap', { scale: 0.15, rotation: 38, svgOrigin: '512 500', duration: 0.8 }, '-=0.15')
         .from('.l-api', { scale: 0, svgOrigin: '500 388', duration: 0.55 }, '-=0.35');
     }
+    if ($('.piala-gambar')) gsap.timeline({ defaults: { ease: 'back.out(1.6)' } })
+      .from('.piala-gambar', { y: 40, opacity: 0, duration: 0.6 })
+      .from('.p-telinga', { scaleX: 0.5, svgOrigin: '100 70', duration: 0.45 }, '-=0.25')
+      .from('.p-api', { scale: 0, svgOrigin: '100 106', duration: 0.5, stagger: 0.12 }, '-=0.2');
     // Garis atap digambar dari kiri ke kanan, sekali.
     const garis = $$<SVGPathElement>('.garis-atap path');
     if (garis.length) gsap.fromTo(garis, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
@@ -157,14 +184,22 @@ function gerak(): () => void {
       el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - 0.5) * 9); rx((0.5 - (e.clientY - r.top) / r.height) * 9); }, o);
       el.addEventListener('pointerleave', () => { rx(0); ry(0); }, o);
     });
-    const kursor = Object.assign(document.createElement('div'), { className: 'kursor' });
+    // Titik menempel tepat di posisi tetikus, tanpa penghalusan, supaya tidak terasa tertinggal.
+    const kursor = Object.assign(document.createElement('div'), { className: 'kursor' }), akar = document.documentElement;
     kursor.setAttribute('aria-hidden', 'true');
     document.body.append(kursor);
-    const kx = gsap.quickTo(kursor, 'x', { duration: 0.25 }), ky = gsap.quickTo(kursor, 'y', { duration: 0.25 });
-    addEventListener('pointermove', (e) => { kx(e.clientX); ky(e.clientY); kursor.classList.add('jalan'); kursor.classList.toggle('aktif', !!(e.target as Element).closest?.('a, button')); }, o);
-    return () => { batal.abort(); kursor.remove(); };
+    const sembunyi = () => { kursor.classList.remove('jalan'); akar.classList.remove('bertitik'); };
+    addEventListener('pointermove', (e) => {
+      const t = e.target as Element;
+      if (e.pointerType !== 'mouse' || t.closest?.('input, select, textarea, iframe, dialog')) return sembunyi();
+      kursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+      kursor.classList.add('jalan'); akar.classList.add('bertitik');
+      kursor.classList.toggle('aktif', !!t.closest?.('a, button'));
+    }, o);
+    document.addEventListener('pointerleave', sembunyi, o);
+    return () => { batal.abort(); sembunyi(); kursor.remove(); };
   });
-  return () => { mm.revert(); lepas(); lepasHasil(); };
+  return () => { mm.revert(); lepas(); lepasPutar(); lepasHasil(); };
 }
 let bersihkan = gerak();
 addEventListener('pagehide', () => bersihkan());
