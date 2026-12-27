@@ -3,7 +3,7 @@ import { raw } from 'hono/html';
 import type { Baris, Env } from '../shared/skema.ts';
 import { type Atur, Teks, barisIsi, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
 import { LAMBANG } from './lambang.ts';
-import { DaftarBerita, Foto, Halaman, KartuBerita, KepalaHalaman, Kosong } from './bagian.tsx';
+import { DaftarBerita, Foto, Halaman, KartuBerita, GarisAtap, KepalaHalaman, Kosong, KosongBesar } from './bagian.tsx';
 
 type C = Context<{ Bindings: Env }>;
 const app = new Hono<{ Bindings: Env }>();
@@ -22,6 +22,20 @@ async function ambil(c: C, ...sql: (string | D1PreparedStatement)[]): Promise<[A
 }
 const dasar = (c: C) => ({ path: c.req.path, asal: new URL(c.req.url).origin });
 const kepsek = (a: Atur) => a.kepsek_nama || 'Nama kepala sekolah belum diisi';
+/** Tahun diambil dari SK pendirian, jadi tidak ada angka yang ditulis dua kali. */
+const berdiri = (a: Atur) => /(?:19|20)\d{2}(?!.*(?:19|20)\d{2})/.exec(a.sk_pendirian ?? '')?.[0];
+const PINTAS: [string, string, string, string][] = [
+  ['/spmb', 'Info SPMB', 'Syarat, jalur, dan jadwal', 'M8 6h16v22H8z M12 3h8v6h-8z M12 15h8 M12 20h8'],
+  ['/guru', 'Guru dan staf', 'Pengajar dan mata pelajaran', 'M12 15a5 5 0 1 0-.01 0z M3 28c0-6 4-9 9-9s9 3 9 9z M21 15a4.500 4.500 0 1 0-1-8.500 M24 19c3 1 5 4 5 9'],
+  ['/berita', 'Berita', 'Kabar dan pengumuman', 'M4 6h20v20H7a3 3 0 0 1-3-3z M24 12h4v11a3 3 0 0 1-3 3 M9 11h10 M9 16h10 M9 21h6'],
+  ['/kontak', 'Lokasi', 'Alamat, peta, dan kontak', 'M16 29s10-9 10-16a10 10 0 0 0-20 0c0 7 10 16 10 16z M16 17a4 4 0 1 0-.01 0z'],
+];
+const JALUR: [string, string][] = [
+  ['Domisili', 'Berdasarkan wilayah tempat tinggal calon murid.'],
+  ['Afirmasi', 'Untuk keluarga ekonomi tidak mampu dan penyandang disabilitas.'],
+  ['Prestasi', 'Berdasarkan prestasi akademik atau nonakademik.'],
+  ['Mutasi', 'Untuk calon murid yang pindah mengikuti tugas orang tua atau wali.'],
+];
 const STATUS: Record<string, string> = { belum: 'Jadwal belum diumumkan', buka: 'Pendaftaran sedang dibuka', tutup: 'Pendaftaran sudah ditutup' };
 const lokasi = (a: Atur) => a.peta || `${a.nama}, ${a.alamat}`;
 
@@ -48,55 +62,75 @@ app.get('/', async (c) => {
             </div>
           </div>
           <div class="hero-foto">
+            <GarisAtap />
             <div data-paralaks><Foto foto={a.foto_beranda} alt={`Gedung ${a.nama}`} petunjuk="Letakkan foto gedung sekolah di sini" ukuran="(min-width: 900px) 50vw, 100vw" segera /></div>
             {raw(LAMBANG)}
           </div>
         </div>
       </section>
 
-      <section class="umum" aria-labelledby="j-umum">
-        <div class="wadah">
-          <h2 id="j-umum">Pengumuman</h2>
-          {umum.length
-            ? <ul>{umum.map((u) => <li><a href={`/berita/${u.slug}`}><time datetime={String(u.tanggal)}>{tanggalPanjang(String(u.tanggal))}</time><span>{u.judul}</span></a></li>)}</ul>
-            : <Kosong>Belum ada pengumuman.</Kosong>}
-        </div>
-      </section>
+      <nav class="wadah pintas" aria-label="Akses cepat">
+        <ul>{PINTAS.map(([h, judul, ket, d]) => (
+          <li><a href={h}><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d={d} /></svg><span><b>{judul}</b>{ket}</span></a></li>
+        ))}</ul>
+      </nav>
 
-      <section class="sambutan" data-muncul>
+      <section class="bagian sambutan" data-muncul>
         <div class="wadah">
-          <div data-miring><Foto kelas="potret" foto={a.kepsek_foto} alt={`Foto ${kepsek(a)}`} petunjuk="Letakkan foto kepala sekolah di sini" ukuran="(min-width: 900px) 340px, 80vw" /></div>
+          <div class="bingkai" data-miring><Foto kelas="potret" foto={a.kepsek_foto} alt={`Foto ${kepsek(a)}`} petunjuk="Letakkan foto kepala sekolah di sini" ukuran="(min-width: 900px) 340px, 80vw" /></div>
           <div>
             <h2>Sambutan kepala sekolah</h2>
             {a.sambutan
-              ? <><blockquote>{potong(a.sambutan, 320)}</blockquote><p class="nama">{kepsek(a)}</p><a href="/profil#sambutan">Baca sambutan lengkap</a></>
-              : <Kosong>Isi sambutan belum ditulis.</Kosong>}
+              ? <blockquote>{potong(a.sambutan, 320)}</blockquote>
+              : <p class="belum besar">Isi sambutan belum ditulis.</p>}
+            <p class="nama">{kepsek(a)}</p>
+            <a class="tautan-tebal" href="/profil#sambutan">Buka halaman profil</a>
+            <dl class="fakta">
+              {berdiri(a) && <div><dt>Tahun berdiri</dt><dd>{berdiri(a)}</dd></div>}
+              {a.status_sekolah && <div><dt>Status sekolah</dt><dd>{a.status_sekolah}</dd></div>}
+              {a.akreditasi && <div><dt>Akreditasi</dt><dd>{a.akreditasi}</dd></div>}
+              {a.npsn && <div><dt>NPSN</dt><dd>{a.npsn}</dd></div>}
+            </dl>
           </div>
         </div>
       </section>
 
-      <section class="bagian" data-muncul>
-        <div class="wadah">
-          <div class="judul-baris"><h2>Berita sekolah</h2><a href="/berita">Semua berita</a></div>
-          {utama ? (
-            <ul class={`berita-beranda ${lain.length ? '' : 'tunggal'}`} data-bertahap><KartuBerita b={utama} />{lain.map((b) => <KartuBerita b={b} />)}</ul>
-          ) : (
-            <div class="berita-kosong"><Foto petunjuk="Letakkan foto berita di sini" alt="" /><Kosong>Belum ada berita. Berita pertama akan tampil di sini.</Kosong></div>
-          )}
+      <section class="bagian lembut" data-muncul>
+        <div class="wadah kabar">
+          <div>
+            <div class="judul-baris"><h2>Berita sekolah</h2><a href="/berita">Semua berita</a></div>
+            {utama ? (
+              <ul class={`berita-beranda ${lain.length ? '' : 'tunggal'}`} data-bertahap><KartuBerita b={utama} />{lain.map((b) => <KartuBerita b={b} />)}</ul>
+            ) : (
+              <div class="berita-kosong"><Foto petunjuk="Letakkan foto berita di sini" alt="" /><p class="belum">Belum ada berita. Berita pertama akan tampil di sini.</p></div>
+            )}
+          </div>
+          <aside class="papan" aria-labelledby="j-umum">
+            <h2 id="j-umum">Pengumuman</h2>
+            {umum.length
+              ? <ul>{umum.map((u) => <li><a href={`/berita/${u.slug}`}><time datetime={String(u.tanggal)}>{tanggalPanjang(String(u.tanggal))}</time><span>{u.judul}</span></a></li>)}</ul>
+              : <p>Belum ada pengumuman.</p>}
+            <a class="tombol garis" href="/berita?jenis=pengumuman">Semua pengumuman</a>
+          </aside>
         </div>
       </section>
 
       <section class="bagian gelap atap" data-muncul>
-        <div class="wadah fasilitas-beranda">
-          <div><h2>Fasilitas</h2><p>Ruang dan sarana yang dipakai siswa untuk belajar dan berkegiatan.</p><a class="tombol" href="/fasilitas">Lihat semua fasilitas</a></div>
-          {fasilitas.length ? <ul data-bertahap>{fasilitas.map((f) => <li>{f.nama}</li>)}</ul> : <Kosong>Data fasilitas belum diisi.</Kosong>}
+        <div class="wadah">
+          <div class="judul-baris"><div><h2>Fasilitas</h2><p>Ruang dan sarana yang dipakai siswa untuk belajar dan berkegiatan.</p></div><a href="/fasilitas">Semua fasilitas</a></div>
+          <ul class={`ruang ${fasilitas.length ? '' : 'contoh'}`} data-bertahap>
+            {(fasilitas.length ? fasilitas : Array.from({ length: 3 }, () => null)).map((f) => (
+              <li><Foto foto={f?.foto} alt="" petunjuk={`Letakkan foto ${f?.nama ?? 'fasilitas'} di sini`} />{f && <h3>{f.nama}</h3>}</li>
+            ))}
+          </ul>
+          {!fasilitas.length && <p class="belum">Data fasilitas belum diisi.</p>}
         </div>
       </section>
 
       <section class="bagian" data-muncul>
-        <div class="wadah">
-          <div class="judul-baris"><h2>Prestasi</h2><a href="/prestasi">Semua prestasi</a></div>
-          {prestasi.length ? <DaftarPrestasi data={prestasi} /> : <Kosong>Data prestasi belum diisi.</Kosong>}
+        <div class="wadah prestasi-beranda">
+          <div><h2>Prestasi</h2><p>Lomba dan penghargaan yang diraih siswa dan sekolah.</p><a class="tombol gelap" href="/prestasi">Semua prestasi</a></div>
+          {prestasi.length ? <DaftarPrestasi data={prestasi} /> : <div class="piala"><img src="/aset/ikon.svg" width="88" height="88" alt="" loading="lazy" /><p class="belum">Data prestasi belum diisi.</p></div>}
         </div>
       </section>
 
@@ -113,8 +147,12 @@ app.get('/', async (c) => {
 
       <section class="ajak">
         <div class="wadah">
-          <div><h2>Penerimaan murid baru</h2><p>{STATUS[a.spmb_status] ?? STATUS.belum}{a.spmb_tahun && `, tahun ajaran ${a.spmb_tahun}`}.</p></div>
-          <a class="tombol" data-magnet href="/spmb">Baca syarat dan alur</a>
+          <div>
+            <h2>Penerimaan murid baru</h2>
+            <p>{STATUS[a.spmb_status] ?? STATUS.belum}{a.spmb_tahun && `, tahun ajaran ${a.spmb_tahun}`}.</p>
+            <a class="tombol" data-magnet href="/spmb">Baca syarat dan alur</a>
+          </div>
+          <dl data-bertahap>{JALUR.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
       </section>
     </Halaman>,
@@ -179,7 +217,7 @@ app.get('/guru', async (c) => {
     <Halaman atur={a} {...dasar(c)} judul="Data guru">
       <KepalaHalaman judul="Guru dan staf" />
       <section class="bagian"><div class="wadah">
-        {!guru.length && <Kosong>Data guru belum diisi.</Kosong>}
+        {!guru.length && <p class="belum besar">Data guru belum diisi.</p>}
         <ul class="guru" data-bertahap>
           {guru.length
             ? guru.map((g) => <li data-miring><Foto kelas="potret" foto={g.foto} alt={`Foto ${g.nama}`} petunjuk="Letakkan foto guru di sini" ukuran="(min-width: 900px) 25vw, 50vw" /><h2>{g.nama}</h2><p>{[g.jabatan, g.mapel].filter(Boolean).join(', ')}</p></li>)
@@ -198,7 +236,7 @@ app.get('/fasilitas', async (c) => {
       <section class="bagian"><div class="wadah">
         {data.length
           ? <ul class="fasilitas">{data.map((f) => <li data-muncul><Foto foto={f.foto} alt={String(f.nama)} petunjuk={`Letakkan foto ${f.nama} di sini`} ukuran="(min-width: 900px) 55vw, 100vw" /><div><h2>{f.nama}</h2>{f.keterangan && <p>{f.keterangan}</p>}</div></li>)}</ul>
-          : <div class="berita-kosong"><Foto alt="" petunjuk="Letakkan foto fasilitas di sini" /><Kosong>Data fasilitas belum diisi.</Kosong></div>}
+          : <><p class="belum besar">Data fasilitas belum diisi.</p><ul class="kisi">{Array.from({ length: 3 }, () => <li><Foto alt="" petunjuk="Letakkan foto fasilitas di sini" /></li>)}</ul></>}
       </div></section>
     </Halaman>,
   );
@@ -256,7 +294,7 @@ app.get('/prestasi', async (c) => {
   return c.html(
     <Halaman atur={a} {...dasar(c)} judul="Prestasi sekolah">
       <KepalaHalaman judul="Prestasi sekolah" />
-      <section class="bagian"><div class="wadah">{data.length ? <DaftarPrestasi data={data} rinci /> : <Kosong>Data prestasi belum diisi.</Kosong>}</div></section>
+      <section class="bagian"><div class="wadah">{data.length ? <DaftarPrestasi data={data} rinci /> : <KosongBesar judul="Data prestasi belum diisi">Lomba dan penghargaan yang diraih siswa akan tampil di halaman ini.</KosongBesar>}</div></section>
     </Halaman>,
   );
 });
@@ -267,7 +305,7 @@ app.get('/galeri', async (c) => {
     <Halaman atur={a} {...dasar(c)} judul="Galeri kegiatan">
       <KepalaHalaman judul="Galeri kegiatan" />
       <section class="bagian"><div class="wadah">
-        {!data.length && <Kosong>Foto kegiatan belum diunggah.</Kosong>}
+        {!data.length && <p class="belum besar">Foto kegiatan belum diunggah.</p>}
         <ul class="galeri" data-bertahap>
           {data.length
             ? data.map((g) => (
@@ -302,10 +340,7 @@ app.get('/spmb', async (c) => {
         <aside class="jalur">
           <h2>Empat jalur penerimaan</h2>
           <dl>
-            <div><dt>Domisili</dt><dd>Berdasarkan wilayah tempat tinggal calon murid.</dd></div>
-            <div><dt>Afirmasi</dt><dd>Untuk keluarga ekonomi tidak mampu dan penyandang disabilitas.</dd></div>
-            <div><dt>Prestasi</dt><dd>Berdasarkan prestasi akademik atau nonakademik.</dd></div>
-            <div><dt>Mutasi</dt><dd>Untuk calon murid yang pindah mengikuti tugas orang tua atau wali.</dd></div>
+            {JALUR.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
           </dl>
           <p>Dasar: <a href="https://id.wikisource.org/wiki/Peraturan_Menteri_Pendidikan_Dasar_dan_Menengah_Republik_Indonesia_Nomor_3_Tahun_2025" target="_blank" rel="noopener">Permendikdasmen Nomor 3 Tahun 2025</a>. Kuota tiap jalur mengikuti ketentuan pemerintah daerah.</p>
         </aside>

@@ -135,6 +135,9 @@ function gerak(): () => void {
         .from('.l-sayap', { scale: 0.15, rotation: 38, svgOrigin: '512 530', duration: 0.8 }, '-=0.15')
         .from('.l-api', { scale: 0, svgOrigin: '500 388', duration: 0.55 }, '-=0.35');
     }
+    // Garis atap digambar dari kiri ke kanan, sekali.
+    const garis = $$<SVGPathElement>('.garis-atap path');
+    if (garis.length) gsap.fromTo(garis, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' });
     // Gerak khas 2: atap segi lima naik mengikuti gulir.
     $$('.atap').forEach((el) => gsap.fromTo(el, { '--puncak': '0rem' }, { '--puncak': '2.6rem', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 55%', scrub: true } }));
     const p = $('[data-paralaks]');

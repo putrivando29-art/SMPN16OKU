@@ -38,6 +38,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
         </head>
         <body>
           <a class="lompat" href="#isi">Langsung ke isi</a>
+          <div class="pita"><div class="wadah"><span>Desa Tanjung Lengkayap, Kecamatan Lengkiti, Ogan Komering Ulu</span>{p.atur.telepon ? <a href={`tel:${p.atur.telepon.replace(/[^\d+]/g, '')}`}>{p.atur.telepon}</a> : <a href="/kontak">Kontak sekolah</a>}</div></div>
           <header class="kepala">
             <div class="wadah">
               <a class="merek" href="/"><img src="/aset/ikon.svg" width="46" height="46" alt="" /><span>{nama}</span></a>
@@ -58,10 +59,8 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
                 <div><strong>{nama}</strong><p>{p.atur.alamat}</p>{p.atur.npsn && <p>NPSN {p.atur.npsn}</p>}</div>
               </div>
               <ul class="kaki-tautan">
-                <li><a href="/profil#visi-misi">Visi dan misi</a></li>
-                <li><a href="/profil#sambutan">Sambutan kepala sekolah</a></li>
+                {NAV.slice(1).map(([h, l]) => <li><a href={h}>{l}</a></li>)}
                 <li><a href="/spmb">Info SPMB (PPDB)</a></li>
-                <li><a href="/kontak">Kontak dan lokasi</a></li>
                 {sosial.map(([k, l]) => <li><a href={p.atur[k]} rel="noopener" target="_blank">{l}</a></li>)}
               </ul>
             </div>
@@ -91,10 +90,21 @@ export function Foto(p: { foto?: string | number; alt: string; petunjuk: string;
   );
 }
 
+/** Garis atap segi lima dari bentuk logo. Digambar sekali saat halaman dibuka. */
+export const GarisAtap = () => (
+  <svg class="garis-atap" viewBox="0 0 400 300" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path pathLength="1" d="M0 104 200 40 400 104V300" /><path pathLength="1" d="M0 72 200 8 400 72" /><path pathLength="1" class="oranye" d="M0 136 200 72 400 136" />
+  </svg>
+);
+
+export function KosongBesar(p: { judul: string; children?: Child }) {
+  return <div class="kosong-besar"><img src="/aset/ikon.svg" width="112" height="112" alt="" /><div><h2>{p.judul}</h2><p>{p.children}</p><a class="tombol garis" href="/">Kembali ke beranda</a></div></div>;
+}
+
 export const Kosong = ({ children }: { children?: Child }) => <p class="belum">{children}</p>;
 
 export function KepalaHalaman(p: { judul: string; children?: Child }) {
-  return <div class="kepala-halaman"><div class="wadah"><h1>{p.judul}</h1>{p.children}</div></div>;
+  return <div class="kepala-halaman"><GarisAtap /><div class="wadah"><p class="jejak"><a href="/">Beranda</a> <span aria-hidden="true">/</span> {p.judul}</p><h1>{p.judul}</h1>{p.children}</div></div>;
 }
 
 export function KartuBerita({ b }: { b: Baris }) {
@@ -123,7 +133,7 @@ export function DaftarBerita(p: { data: Baris[]; q: string; jenis: string; hal: 
   if (!p.data.length)
     return p.q || p.jenis || p.hal > 1
       ? <Kosong>Tidak ada berita yang cocok. <a href="/berita">Tampilkan semua berita</a></Kosong>
-      : <Kosong>Belum ada berita yang diterbitkan sekolah.</Kosong>;
+      : <KosongBesar judul="Belum ada berita">Kabar kegiatan dan pengumuman sekolah akan tampil di halaman ini.</KosongBesar>;
   return (
     <>
       <ul class="kisi" data-bertahap>{p.data.map((b) => <KartuBerita b={b} />)}</ul>
