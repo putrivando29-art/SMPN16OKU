@@ -1,6 +1,8 @@
 import { Hono, type Context } from 'hono';
+import { raw } from 'hono/html';
 import type { Baris, Env } from '../shared/skema.ts';
 import { type Atur, Teks, barisIsi, headerAman, keAtur, kirimFoto, tanggalPanjang } from '../shared/umum.tsx';
+import { LAMBANG } from './lambang.ts';
 import { DaftarBerita, Foto, Halaman, KartuBerita, KepalaHalaman, Kosong } from './bagian.tsx';
 
 type C = Context<{ Bindings: Env }>;
@@ -45,8 +47,9 @@ app.get('/', async (c) => {
               <a class="tombol garis" href="/profil">Kenali sekolah</a>
             </div>
           </div>
-          <div class="hero-foto" data-paralaks>
-            <Foto foto={a.foto_beranda} alt={`Gedung ${a.nama}`} petunjuk="Letakkan foto gedung sekolah di sini" ukuran="(min-width: 900px) 50vw, 100vw" segera />
+          <div class="hero-foto">
+            <div data-paralaks><Foto foto={a.foto_beranda} alt={`Gedung ${a.nama}`} petunjuk="Letakkan foto gedung sekolah di sini" ukuran="(min-width: 900px) 50vw, 100vw" segera /></div>
+            {raw(LAMBANG)}
           </div>
         </div>
       </section>
@@ -111,7 +114,7 @@ app.get('/', async (c) => {
       <section class="ajak">
         <div class="wadah">
           <div><h2>Penerimaan murid baru</h2><p>{STATUS[a.spmb_status] ?? STATUS.belum}{a.spmb_tahun && `, tahun ajaran ${a.spmb_tahun}`}.</p></div>
-          <a class="tombol gelap" data-magnet href="/spmb">Baca syarat dan alur</a>
+          <a class="tombol" data-magnet href="/spmb">Baca syarat dan alur</a>
         </div>
       </section>
     </Halaman>,
@@ -221,7 +224,7 @@ app.get('/berita', async (c) => {
           <input id="q" name="q" type="search" value={q} maxlength={80} />
           <label for="jenis">Jenis</label>
           <select id="jenis" name="jenis">{[['', 'Semua'], ['berita', 'Berita'], ['pengumuman', 'Pengumuman']].map(([v, l]) => <option value={v} selected={v === jenis}>{l}</option>)}</select>
-          <button class="tombol gelap">Cari</button>
+          <button class="tombol">Cari</button>
         </form>
       </KepalaHalaman>
       <section class="bagian"><div class="wadah" id="hasil" aria-live="polite">{daftar}</div></section>
@@ -288,7 +291,7 @@ app.get('/spmb', async (c) => {
       <KepalaHalaman judul="Penerimaan murid baru">
         <p>Sejak 2025 PPDB berganti nama menjadi SPMB, Sistem Penerimaan Murid Baru.</p>
         <p class={`status ${status}`}><b>{STATUS[status]}</b>{a.spmb_tahun && <span>Tahun ajaran {a.spmb_tahun}</span>}</p>
-        {status === 'buka' && a.spmb_tautan && <a class="tombol gelap" href={a.spmb_tautan} target="_blank" rel="noopener">Buka situs pendaftaran</a>}
+        {status === 'buka' && a.spmb_tautan && <a class="tombol" href={a.spmb_tautan} target="_blank" rel="noopener">Buka situs pendaftaran</a>}
       </KepalaHalaman>
       <section class="bagian"><div class="wadah dua">
         <div class="teks">
@@ -344,7 +347,7 @@ app.get('/sitemap.xml', async (c) => {
 
 app.notFound(async (c) => {
   const [a] = await ambil(c);
-  return c.html(<Halaman atur={a} {...dasar(c)} judul="Halaman tidak ditemukan"><KepalaHalaman judul="Halaman tidak ditemukan"><p>Alamatnya mungkin salah ketik, atau beritanya sudah dihapus.</p><a class="tombol gelap" href="/">Kembali ke beranda</a></KepalaHalaman></Halaman>, 404);
+  return c.html(<Halaman atur={a} {...dasar(c)} judul="Halaman tidak ditemukan"><KepalaHalaman judul="Halaman tidak ditemukan"><p>Alamatnya mungkin salah ketik, atau beritanya sudah dihapus.</p><a class="tombol" href="/">Kembali ke beranda</a></KepalaHalaman></Halaman>, 404);
 });
 app.onError((e, c) => {
   console.error(e);

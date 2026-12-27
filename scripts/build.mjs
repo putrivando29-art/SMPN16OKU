@@ -1,13 +1,12 @@
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
-rmSync('dist', { recursive: true, force: true });
 const hash = createHash('sha256');
 for (const situs of ['web', 'admin']) {
   const aset = `dist/${situs}/aset`;
   mkdirSync(aset, { recursive: true });
-  cpSync(`static/${situs}`, `dist/${situs}`, { recursive: true });
+  mkdirSync(`dist/${situs}`, { recursive: true });
   for (const berat of [400, 700, 800])
     cpSync(`node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-${berat}-normal.woff2`, `${aset}/alegreya-sans-${berat}.woff2`);
   cpSync('logo/ikon-smpn16oku.svg', `${aset}/ikon.svg`);

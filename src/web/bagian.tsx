@@ -24,7 +24,7 @@ export function Halaman(p: { atur: Atur; path: string; judul?: string; deskripsi
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
           <title>{judul}</title>
           <meta name="description" content={desk.slice(0, 200)} />
-          <meta name="theme-color" content="#F07A1A" />
+          <meta name="theme-color" content="#12305C" />
           <meta property="og:title" content={judul} />
           <meta property="og:description" content={desk.slice(0, 200)} />
           <meta property="og:type" content="website" />
