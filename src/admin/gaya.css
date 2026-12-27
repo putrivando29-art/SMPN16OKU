@@ -1,6 +1,6 @@
-@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('/aset/alegreya-sans-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('/aset/alegreya-sans-700.woff2') format('woff2'); }
-@font-face { font-family: 'Alegreya Sans'; font-weight: 800; font-display: swap; src: url('/aset/alegreya-sans-800.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-display: swap; src: url('/aset-admin/alegreya-sans-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 700; font-display: swap; src: url('/aset-admin/alegreya-sans-700.woff2') format('woff2'); }
+@font-face { font-family: 'Alegreya Sans'; font-weight: 800; font-display: swap; src: url('/aset-admin/alegreya-sans-800.woff2') format('woff2'); }
 :root { --biru: #12305c; --tinta: #14213a; --tautan: #1a4f9c; --redup: #4d5b73; --lembut: #edf3fb; --garis: #d2deed; --merah: #a51d10; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font: 400 1.1rem/1.5 'Alegreya Sans', 'Segoe UI', sans-serif; color: var(--tinta); background: #fff; }

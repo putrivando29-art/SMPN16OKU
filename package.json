@@ -9,10 +9,12 @@
     "db:remote": "wrangler d1 migrations apply smpn16oku --remote -c wrangler.web.jsonc",
     "dev:web": "npm run build && wrangler dev -c wrangler.web.jsonc --port 8787 --persist-to .wrangler/state",
     "dev:admin": "npm run build && wrangler dev -c wrangler.admin.jsonc --port 8788 --inspector-port 9230 --persist-to .wrangler/state",
+    "build:vercel": "npm run build && node scripts/vercel.mjs",
     "deploy:web": "npm run build && wrangler deploy -c wrangler.web.jsonc",
     "deploy:admin": "npm run build && wrangler deploy -c wrangler.admin.jsonc"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "gsap": "^3.15.1",
     "hono": "^5.0.6",
     "motion": "^15.0.3"

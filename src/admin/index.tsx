@@ -63,7 +63,7 @@ const FormPasang = ({ galat }: { galat?: string }) => (
   <Gerbang judul="Buat akun admin" galat={galat}>
     <p>Halaman ini hanya bisa dipakai sekali, sebelum akun admin dibuat.</p>
     <form method="post" action="/pasang" data-sandi="pasang">
-      <div class="isian"><label for="kode">Kode pemasangan</label><p class="petunjuk" id="kode-p">Nilai SETUP_TOKEN yang disimpan di Cloudflare.</p><input id="kode" name="kode" type="password" autocomplete="off" required aria-describedby="kode-p" /></div>
+      <div class="isian"><label for="kode">Kode pemasangan</label><p class="petunjuk" id="kode-p">Nilai SETUP_TOKEN yang disimpan di pengaturan hosting.</p><input id="kode" name="kode" type="password" autocomplete="off" required aria-describedby="kode-p" /></div>
       <div class="isian"><label for="email">Email admin</label><input id="email" name="email" type="email" autocomplete="username" required maxlength={120} /></div>
       <SandiBaru />
       <button class="tombol">Buat akun</button>
@@ -75,7 +75,7 @@ app.post('/pasang', async (c) => {
   if (await akun(c)) return c.redirect('/masuk', 303);
   if (!(await bolehCoba(c))) return c.html(<FormPasang galat="Terlalu banyak percobaan. Coba lagi 15 menit lagi." />, 429);
   const token = c.env.SETUP_TOKEN ?? '';
-  if (token.length < 20) return c.html(<FormPasang galat="SETUP_TOKEN belum diatur di Cloudflare, atau kurang dari 20 karakter." />, 503);
+  if (token.length < 20) return c.html(<FormPasang galat="SETUP_TOKEN belum diatur di hosting, atau kurang dari 20 karakter." />, 503);
   const f = await c.req.parseBody();
   if (!(await samaAman(String(f.kode ?? ''), token))) return c.html(<FormPasang galat="Kode pemasangan salah." />, 401);
   if (!surel(f.email).includes('@') || !saltSah(f.salt) || !kunciSah(f.kunci_baru)) return c.html(<FormPasang galat="Data belum lengkap. Isi ulang formulir." />, 400);

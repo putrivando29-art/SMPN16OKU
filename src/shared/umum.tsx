@@ -40,16 +40,17 @@ const TIPE: Record<string, string> = { webp: 'image/webp', jpg: 'image/jpeg', pn
 export async function kirimFoto(c: Context<{ Bindings: Env }>) {
   const cocok = /^\/foto\/([ls]\/[a-f0-9]{32}\.(webp|jpg|png))$/.exec(c.req.path);
   if (!cocok) return c.notFound();
-  const cache = (caches as unknown as { default: Cache }).default;
+  // Cache API hanya ada di Cloudflare. Di Vercel, CDN memakai s-maxage.
+  const cache = typeof caches === 'undefined' ? null : (caches as unknown as { default: Cache }).default;
   const kunci = new Request(new URL(c.req.path, c.req.url));
-  const ada = await cache.match(kunci);
+  const ada = await cache?.match(kunci);
   if (ada) return new Response(ada.body, ada);
   const obj = await c.env.FOTO.get(cocok[1]);
   if (!obj) return c.notFound();
   const res = new Response(obj.body, {
     headers: { 'Content-Type': TIPE[cocok[2]], // Satu hari saja, supaya foto yang dihapus admin tidak lama tertinggal di cache.
-      'Cache-Control': 'public, max-age=86400', ETag: obj.httpEtag },
+      'Cache-Control': 'public, max-age=86400, s-maxage=86400', ETag: obj.httpEtag },
   });
-  c.executionCtx.waitUntil(cache.put(kunci, res.clone()));
+  if (cache) c.executionCtx.waitUntil(cache.put(kunci, res.clone()));
   return res;
 }

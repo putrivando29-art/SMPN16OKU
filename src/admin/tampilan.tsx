@@ -13,9 +13,9 @@ function Dokumen({ judul, children, kelas }: { judul: string; children?: Child; 
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="robots" content="noindex, nofollow" />
           <title>{judul} | Admin SMPN 16 OKU</title>
-          <link rel="icon" href="/aset/ikon.svg" type="image/svg+xml" />
-          <link rel="stylesheet" href={`/aset/gaya.css?v=${VERSI}`} />
-          <script type="module" src={`/aset/klien.js?v=${VERSI}`}></script>
+          <link rel="icon" href="/aset-admin/ikon.svg" type="image/svg+xml" />
+          <link rel="stylesheet" href={`/aset-admin/gaya.css?v=${VERSI}`} />
+          <script type="module" src={`/aset-admin/klien.js?v=${VERSI}`}></script>
         </head>
         <body class={kelas}>{children}</body>
       </html>
@@ -31,7 +31,7 @@ export function Panel(p: { judul: string; path: string; publik: string; pesan?: 
     <Dokumen judul={p.judul}>
       <a class="lompat" href="#isi">Langsung ke isi</a>
       <header class="atas">
-        <a class="merek" href="/"><img src="/aset/ikon.svg" width="40" height="40" alt="" />Admin sekolah</a>
+        <a class="merek" href="/"><img src="/aset-admin/ikon.svg" width="40" height="40" alt="" />Admin sekolah</a>
         <button class="tombol-menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
       </header>
       <nav id="menu" class="samping" aria-label="Menu admin">
@@ -57,7 +57,7 @@ export function Gerbang(p: { judul: string; galat?: string; children?: Child }) 
   return (
     <Dokumen judul={p.judul} kelas="gerbang">
       <main>
-        <img src="/aset/ikon.svg" width="88" height="88" alt="Logo SMPN 16 OKU" />
+        <img src="/aset-admin/ikon.svg" width="88" height="88" alt="Logo SMPN 16 OKU" />
         <h1>{p.judul}</h1>
         <noscript><p class="galat">Aktifkan JavaScript di browser untuk masuk.</p></noscript>
         <p class="galat" role="alert" data-galat hidden={!p.galat}>{p.galat}</p>

@@ -19,6 +19,19 @@ npm run dev:web      # http://localhost:8787
 npm run dev:admin    # http://localhost:8788, jalankan di terminal kedua
 ```
 
+## Uji coba di Vercel
+
+Vercel membaca `vercel.json`, jadi tidak ada yang perlu diatur di Build Settings. Situs pengunjung langsung tampil dengan isi awal.
+
+Dashboard admin butuh database supaya isinya tidak hilang:
+
+1. Di proyek Vercel, buka Storage, buat database **Turso**, lalu sambungkan ke proyek. Tabel dibuat otomatis, dan foto ikut disimpan di sini.
+2. Di Settings, Environment Variables, tambahkan `SETUP_TOKEN` berisi kode acak minimal 20 karakter.
+3. Di Settings, Domains, tambahkan alamat yang memuat kata "admin", misalnya `namaproyek-admin.vercel.app`. Alamat itu membuka dashboard.
+4. Redeploy, buka alamat admin, lalu buat akun memakai kode tadi.
+
+Versi Vercel diberi `noindex` supaya tidak muncul di Google.
+
 ## Memasang ke Cloudflare
 
 1. Masuk: `npx wrangler login`

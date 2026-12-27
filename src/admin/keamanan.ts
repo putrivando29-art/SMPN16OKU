@@ -15,7 +15,8 @@ export const sha256 = async (t: string) => hex(await crypto.subtle.digest('SHA-2
 export async function samaAman(a: string, b: string) {
   const e = new TextEncoder();
   const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', e.encode(a)), crypto.subtle.digest('SHA-256', e.encode(b))]);
-  return crypto.subtle.timingSafeEqual(x, y);
+  const p = new Uint8Array(x), q = new Uint8Array(y);
+  return p.reduce((beda, n, i) => beda | (n ^ q[i]), 0) === 0;
 }
 
 /**
