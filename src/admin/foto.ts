@@ -2,8 +2,8 @@ import type { Env } from '../shared/skema.ts';
 import { gudang } from '../shared/gudang.ts';
 import { acak } from './keamanan.ts';
 
-// Satu baris D1 paling besar 2 MB. Browser sudah mengecilkan foto sebelum dikirim, jadi batas ini jarang tersentuh.
-const MAKS = 1.9 * 1024 * 1024;
+// Browser mengecilkan foto sampai 400 KB dan 80 KB (klien.ts). Yang lebih besar berarti belum dikecilkan.
+const MAKS = 420 * 1024, MAKS_MINI = 90 * 1024;
 
 /** Jenis berkas dibaca dari isinya, bukan dari nama atau tipe yang dikirim browser. */
 function jenis(b: Uint8Array): [string, string] | null {
@@ -15,12 +15,12 @@ function jenis(b: Uint8Array): [string, string] | null {
 }
 
 export async function simpanFoto(env: Env, besar: File, kecil: unknown): Promise<{ nama: string } | { galat: string }> {
-  if (besar.size > MAKS) return { galat: 'Foto lebih besar dari 1,9 MB. Pilih foto yang lebih kecil.' };
+  if (besar.size > MAKS) return { galat: 'Foto belum sempat dikecilkan. Muat ulang halaman, lalu pilih fotonya lagi.' };
   const isi = new Uint8Array(await besar.arrayBuffer());
   const j = jenis(isi);
   if (!j) return { galat: 'Berkas harus berupa foto JPG, PNG, atau WebP.' };
   let mini = isi;
-  if (kecil instanceof File && kecil.size > 0 && kecil.size <= MAKS) {
+  if (kecil instanceof File && kecil.size > 0 && kecil.size <= MAKS_MINI) {
     const k = new Uint8Array(await kecil.arrayBuffer());
     if (jenis(k)?.[0] === j[0]) mini = k;
   }

@@ -35,18 +35,27 @@ $$<HTMLFormElement>('[data-sandi]').forEach((form) => form.addEventListener('sub
   }
 }));
 
-/** Foto dikecilkan di browser: unggahan ringan, dan data EXIF seperti lokasi GPS ikut hilang. */
-async function kecilkan(gambar: ImageBitmap, sisi: number, mutu: number) {
-  const s = Math.min(1, sisi / Math.max(gambar.width, gambar.height));
-  const k = Object.assign(document.createElement('canvas'), { width: Math.round(gambar.width * s), height: Math.round(gambar.height * s) });
-  const x = k.getContext('2d')!;
-  x.fillStyle = '#fff'; x.fillRect(0, 0, k.width, k.height); x.drawImage(gambar, 0, 0, k.width, k.height);
-  const jadi = (t: string) => new Promise<Blob | null>((r) => k.toBlob(r, t, mutu));
-  let b = await jadi('image/webp');
-  if (b?.type !== 'image/webp') b = await jadi('image/jpeg');
-  if (!b) throw new Error('gagal');
-  return new File([b], 'foto', { type: b.type });
+/**
+ * Foto dikecilkan di browser: unggahan ringan, dan data EXIF seperti lokasi GPS ikut hilang.
+ * Mutu lalu ukuran diturunkan bertahap sampai hasilnya tidak lebih dari `maks` KB.
+ */
+async function kecilkan(gambar: ImageBitmap, sisi: number, maks: number) {
+  for (; sisi > 200; sisi *= 0.8) {
+    const s = Math.min(1, sisi / Math.max(gambar.width, gambar.height));
+    const k = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(gambar.width * s)), height: Math.max(1, Math.round(gambar.height * s)) });
+    const x = k.getContext('2d')!;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, k.width, k.height); x.drawImage(gambar, 0, 0, k.width, k.height);
+    const jadi = (t: string, mutu: number) => new Promise<Blob | null>((r) => k.toBlob(r, t, mutu));
+    for (const mutu of [0.82, 0.72, 0.6]) {
+      let b = await jadi('image/webp', mutu);
+      if (b?.type !== 'image/webp') b = await jadi('image/jpeg', mutu);
+      if (!b) throw new Error('gagal');
+      if (b.size <= maks * 1024) return new File([b], 'foto', { type: b.type });
+    }
+  }
+  throw new Error('gagal');
 }
+const ukuran = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 const pasang = (input: HTMLInputElement, f: File) => { const d = new DataTransfer(); d.items.add(f); input.files = d.files; };
 $$('[data-foto]').forEach((kotak) => {
   const [utama, mini] = $$<HTMLInputElement>('input[type=file]', kotak), status = $('[data-status]', kotak)!;
@@ -57,11 +66,11 @@ $$('[data-foto]').forEach((kotak) => {
     simpan.disabled = true; status.textContent = 'Menyiapkan foto';
     try {
       const g = await createImageBitmap(f, { imageOrientation: 'from-image' });
-      const besar = await kecilkan(g, 1600, 0.82);
-      pasang(utama, besar); pasang(mini, await kecilkan(g, 640, 0.78)); g.close();
+      const besar = await kecilkan(g, 1600, 400);
+      pasang(utama, besar); pasang(mini, await kecilkan(g, 640, 80)); g.close();
       const img = Object.assign(new Image(), { src: URL.createObjectURL(besar), alt: 'Pratinjau foto baru' });
       kotak.firstElementChild!.replaceWith(img);
-      status.textContent = `Siap disimpan, ${Math.round(besar.size / 1024)} KB.`;
+      status.textContent = `Siap disimpan. Dikecilkan dari ${ukuran(f.size)} menjadi ${ukuran(besar.size)}.`;
     } catch { utama.value = ''; mini.value = ''; status.textContent = 'Berkas ini tidak bisa dibaca sebagai foto. Pilih JPG, PNG, atau WebP.'; }
     simpan.disabled = false;
   });

@@ -58,7 +58,7 @@ npx wrangler secret delete SETUP_TOKEN -c wrangler.admin.jsonc
 
 **Domain sendiri:** di dashboard, buka tiap Worker, lalu Settings, Domains & Routes, Add, Custom domain. Setelah itu ganti `PUBLIC_URL` di `wrangler.admin.jsonc` dan pasang ulang admin.
 
-**Foto** disimpan di tabel `berkas` di D1, paling besar 1,9 MB per foto. Database paket gratis dibatasi 500 MB. Bila hampir penuh, aktifkan R2 di dashboard, buat bucket `smpn16oku-foto`, pindahkan isi `berkas`, lalu aktifkan `r2_buckets` di kedua berkas wrangler.
+**Foto** disimpan di tabel `berkas` di D1, dikecilkan otomatis sampai paling besar 400 KB, ditambah versi kecil 80 KB. Database paket gratis dibatasi 500 MB. Bila hampir penuh, aktifkan R2 di dashboard, buat bucket `smpn16oku-foto`, pindahkan isi `berkas`, lalu aktifkan `r2_buckets` di kedua berkas wrangler.
 
 ## Lupa kata sandi
 

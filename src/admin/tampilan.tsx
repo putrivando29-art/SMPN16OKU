@@ -85,7 +85,7 @@ export function Isian({ k, nilai, galat }: { k: Kolom; nilai: string; galat?: st
             <div>
               <input type="file" accept="image/jpeg,image/png,image/webp" required={k.wajib && !nilai} {...umum} />
               <input type="file" name={`${k.nama}__kecil`} hidden tabindex={-1} aria-hidden="true" />
-              <p class="petunjuk" data-status aria-live="polite">JPG, PNG, atau WebP. Ukuran dan data lokasi foto dibersihkan otomatis.</p>
+              <p class="petunjuk" data-status aria-live="polite">JPG, PNG, atau WebP. Foto dikecilkan otomatis dan data lokasinya dihapus.</p>
               {nilai && !k.wajib && <label class="hapus-foto"><input type="checkbox" name={`${k.nama}__hapus`} value="1" />Hapus foto ini</label>}
             </div>
           </div>
