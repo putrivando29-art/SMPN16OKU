@@ -1,8 +1,8 @@
 // Meniru bagian D1 dan R2 yang dipakai aplikasi, supaya kode situs sama persis di Cloudflare dan Vercel.
 import { createClient } from '@libsql/client/web';
+import BERKAS from '../../migrations/0002_berkas.sql';
 import SKEMA from '../../migrations/0001_awal.sql';
 
-const BERKAS = 'CREATE TABLE berkas (kunci TEXT PRIMARY KEY, isi BLOB NOT NULL);';
 const ADA = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'berkas'";
 
 /** `jalankan` menerima daftar { sql, args } dan menjalankannya sebagai satu transaksi. */

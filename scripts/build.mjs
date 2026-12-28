@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const hash = createHash('sha256');
@@ -17,6 +17,13 @@ for (const situs of ['web', 'admin']) {
     outdir: aset, bundle: true, minify: true, format: 'esm', target: 'es2022', external: ['*.woff2'], logLevel: 'warning',
   });
   for (const f of ['klien.js', 'gaya.css', 'logo.svg']) hash.update(readFileSync(`${aset}/${f}`));
-  writeFileSync(`dist/${situs}/_headers`, `/${folder}/*\n  Cache-Control: public, max-age=31536000, immutable\n  X-Content-Type-Options: nosniff\n`);
+  // Untuk Cloudflare, aset dikemas di dalam Worker. Wrangler membaca berkas .bin sebagai data mentah.
+  const bin = `dist/${situs}/bin`;
+  mkdirSync(bin, { recursive: true });
+  const daftar = readdirSync(aset);
+  for (const f of daftar) cpSync(`${aset}/${f}`, `${bin}/${f}.bin`);
+  writeFileSync(`dist/${situs}/aset.ts`, `// @ts-nocheck Dibuat oleh scripts/build.mjs.
+${daftar.map((f, i) => `import a${i} from './bin/${f}.bin';`).join('\n')}
+export const ASET: Record<string, ArrayBuffer> = { ${daftar.map((f, i) => `'/${folder}/${f}': a${i}`).join(', ')} };\n`);
 }
 writeFileSync('src/shared/versi.ts', `export const VERSI = '${hash.digest('hex').slice(0, 10)}';\n`);

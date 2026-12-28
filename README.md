@@ -7,7 +7,7 @@ Dua website di Cloudflare Workers yang berbagi satu database:
 | Pengunjung | `src/web` | `namadomain.com` |
 | Admin | `src/admin` | `admin.namadomain.com` |
 
-Data disimpan di D1, foto di R2. Perubahan dari admin langsung tampil di website pengunjung.
+Data dan foto disimpan di D1. Perubahan dari admin langsung tampil di website pengunjung.
 
 ## Menjalankan di komputer sendiri
 
@@ -32,22 +32,37 @@ Dashboard admin butuh database supaya isinya tidak hilang:
 
 Versi Vercel diberi `noindex` supaya tidak muncul di Google.
 
-## Memasang ke Cloudflare
+## Di Cloudflare
 
-1. Masuk: `npx wrangler login`
-2. Buat database: `npx wrangler d1 create smpn16oku`. Salin `database_id` ke `wrangler.web.jsonc` **dan** `wrangler.admin.jsonc`.
-3. Aktifkan R2 di dashboard Cloudflare, lalu: `npx wrangler r2 bucket create smpn16oku-foto`
-4. Buat tabel: `npm run db:remote`
-5. Isi `PUBLIC_URL` di `wrangler.admin.jsonc` dengan alamat website pengunjung.
-6. Pasang keduanya: `npm run deploy:web` lalu `npm run deploy:admin`
-7. Simpan kode pemasangan (acak, minimal 20 karakter): `npx wrangler secret put SETUP_TOKEN -c wrangler.admin.jsonc`
-8. Buka website admin, lalu buat akun memakai kode tadi. Setelah itu hapus kodenya:
-   `npx wrangler secret delete SETUP_TOKEN -c wrangler.admin.jsonc`
-9. Domain: di dashboard, buka tiap Worker, lalu Settings, Domains & Routes, Add, Custom domain.
+| Website | Worker | Alamat sementara |
+|---|---|---|
+| Pengunjung | `web` | https://web.smpn16oku.workers.dev |
+| Admin | `admin` | https://admin.smpn16oku.workers.dev |
+
+Memasang perubahan kode (sekali saja `npx wrangler login` dulu):
+
+```bash
+npm run db:remote
+npm run deploy:web
+npm run deploy:admin
+```
+
+`db:remote` hanya perlu bila ada berkas baru di `migrations`.
+
+Kode pemasangan akun admin (acak, minimal 20 karakter) disimpan sebagai `SETUP_TOKEN`. Hapus setelah akun dibuat:
+
+```bash
+npx wrangler secret put SETUP_TOKEN -c wrangler.admin.jsonc
+npx wrangler secret delete SETUP_TOKEN -c wrangler.admin.jsonc
+```
+
+**Domain sendiri:** di dashboard, buka tiap Worker, lalu Settings, Domains & Routes, Add, Custom domain. Setelah itu ganti `PUBLIC_URL` di `wrangler.admin.jsonc` dan pasang ulang admin.
+
+**Foto** disimpan di tabel `berkas` di D1, paling besar 1,9 MB per foto. Database paket gratis dibatasi 500 MB. Bila hampir penuh, aktifkan R2 di dashboard, buat bucket `smpn16oku-foto`, pindahkan isi `berkas`, lalu aktifkan `r2_buckets` di kedua berkas wrangler.
 
 ## Lupa kata sandi
 
-Hapus akun lama, atur `SETUP_TOKEN` baru (langkah 7), lalu buat akun lagi (langkah 8). Isi website tidak ikut terhapus.
+Hapus akun lama, atur `SETUP_TOKEN` baru (lihat bagian Di Cloudflare), lalu buat akun lagi di `/pasang`. Isi website tidak ikut terhapus.
 
 ```bash
 npx wrangler d1 execute smpn16oku --remote -c wrangler.admin.jsonc --command "DELETE FROM sesi; DELETE FROM admin"
@@ -59,7 +74,7 @@ npx wrangler d1 execute smpn16oku --remote -c wrangler.admin.jsonc --command "DE
 npx wrangler d1 export smpn16oku --remote -c wrangler.web.jsonc --output cadangan.sql
 ```
 
-Perintah ini hanya mencadangkan teks, bukan foto. Berkasnya memuat data akun admin, jadi jangan dibagikan.
+Cadangan ini memuat teks dan foto. Berkasnya memuat data akun admin, jadi jangan dibagikan.
 
 ## Sebelum diumumkan ke publik
 

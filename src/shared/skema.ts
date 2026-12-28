@@ -1,4 +1,4 @@
-export type Env = { DB: D1Database; FOTO: R2Bucket; PUBLIC_URL?: string; SETUP_TOKEN?: string };
+export type Env = { DB: D1Database; FOTO?: R2Bucket; PUBLIC_URL?: string; SETUP_TOKEN?: string };
 
 export type Kolom = {
   nama: string;

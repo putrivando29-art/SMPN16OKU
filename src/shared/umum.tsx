@@ -1,4 +1,5 @@
 import type { Context, MiddlewareHandler } from 'hono';
+import { gudang } from './gudang.ts';
 import type { Env } from './skema.ts';
 
 export type Atur = Record<string, string>;
@@ -45,7 +46,7 @@ export async function kirimFoto(c: Context<{ Bindings: Env }>) {
   const kunci = new Request(new URL(c.req.path, c.req.url));
   const ada = await cache?.match(kunci);
   if (ada) return new Response(ada.body, ada);
-  const obj = await c.env.FOTO.get(cocok[1]);
+  const obj = await gudang(c.env).get(cocok[1]);
   if (!obj) return c.notFound();
   const res = new Response(obj.body, {
     headers: { 'Content-Type': TIPE[cocok[2]], // Satu hari saja, supaya foto yang dihapus admin tidak lama tertinggal di cache.
